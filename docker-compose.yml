@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  aggregator:
+    build: .
+    ports:
+      - "8081:8080"
+    volumes:
+      # Data persisten agar selamat saat container mati
+      - aggregator_data:/app/data
+    networks:
+      - pubsub_net
+
+  publisher:
+    build: .
+    command: ["python", "-m", "src.publisher"]
+    depends_on:
+      - aggregator
+    networks:
+      - pubsub_net
+
+volumes:
+  aggregator_data:
+
+networks:
+  pubsub_net:
+    driver: bridge

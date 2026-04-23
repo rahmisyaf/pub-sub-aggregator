@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.4.2 (Python 3.12.3 on linux)" generated="2026-04-24T00:32:34.459429" rpa="false" schemaversion="5">
+<suite id="s1" name="Test Aggregator" source="/home/rahmi/projects/uts-aggregator/tests/test_aggregator.robot">
+<kw name="Create Session" owner="RequestsLibrary" type="SETUP">
+<msg time="2026-04-24T00:32:34.797884" level="INFO">Creating Session using : alias=aggregator, url=http://127.0.0.1:8081, headers={},                     cookies={}, auth=None, timeout=None, proxies=None, verify=False,                     debug=0 </msg>
+<arg>aggregator</arg>
+<arg>${BASE_URL}</arg>
+<doc>Create Session: create a HTTP session to a server</doc>
+<status status="PASS" start="2026-04-24T00:32:34.797391" elapsed="0.000848"/>
+</kw>
+<test id="s1-t1" name="Test 01: Publish Event Valid" line="14">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:34.801407" level="INFO">${nested_payload} = {'status': 'ok'}</msg>
+<var>${nested_payload}</var>
+<arg>status=ok</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.800691" elapsed="0.000765"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:34.802466" level="INFO">${event} = {'topic': 'robot.test.topic', 'event_id': 'robot-uuid-999', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot-test', 'payload': {'status': 'ok'}}</msg>
+<var>${event}</var>
+<arg>topic=${TOPIC}</arg>
+<arg>event_id=${EVENT_ID}</arg>
+<arg>timestamp=${TIMESTAMP}</arg>
+<arg>source=robot-test</arg>
+<arg>payload=${nested_payload}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.801785" elapsed="0.000716"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-04-24T00:32:34.803144" level="INFO">${batch} = [{'topic': 'robot.test.topic', 'event_id': 'robot-uuid-999', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot-test', 'payload': {'status': 'ok'}}]</msg>
+<var>${batch}</var>
+<arg>${event}</arg>
+<doc>Returns a list containing given items.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.802764" elapsed="0.000412"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:34.812556" level="INFO">POST Request : url=http://127.0.0.1:8081/publish 
+ path_url=/publish 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '151', 'Content-Type': 'application/json'} 
+ body=b'[{"topic": "robot.test.topic", "event_id": "robot-uuid-999", "timestamp": "2026-04-21T10:00:00Z", "source": "robot-test", "payload": {"status": "ok"}}]' 
+ </msg>
+<msg time="2026-04-24T00:32:34.812852" level="INFO">POST Response : url=http://127.0.0.1:8081/publish 
+ status=200, reason=OK 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:33 GMT', 'server': 'uvicorn', 'content-length': '29', 'content-type': 'application/json'} 
+ body={"status":"queued","count":1} 
+ </msg>
+<msg time="2026-04-24T00:32:34.813171" level="INFO">${response} = &lt;Response [200]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/publish</arg>
+<arg>json=${batch}</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.803431" elapsed="0.009783"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>200</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.813644" elapsed="0.000771"/>
+</kw>
+<doc>Memastikan endpoint /publish bisa menerima JSON dengan skema Batch yang benar</doc>
+<status status="PASS" start="2026-04-24T00:32:34.798487" elapsed="0.016223"/>
+</test>
+<test id="s1-t2" name="Test 02: Idempotency (Kirim Duplikat)" line="23">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:34.817800" level="INFO">${nested_payload} = {'status': 'ok'}</msg>
+<var>${nested_payload}</var>
+<arg>status=ok</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.817104" elapsed="0.000747"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:34.820685" level="INFO">${event} = {'topic': 'robot.test.topic', 'event_id': 'robot-uuid-999', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot-test', 'payload': {'status': 'ok'}}</msg>
+<var>${event}</var>
+<arg>topic=${TOPIC}</arg>
+<arg>event_id=${EVENT_ID}</arg>
+<arg>timestamp=${TIMESTAMP}</arg>
+<arg>source=robot-test</arg>
+<arg>payload=${nested_payload}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.818455" elapsed="0.002316"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-04-24T00:32:34.821908" level="INFO">${batch} = [{'topic': 'robot.test.topic', 'event_id': 'robot-uuid-999', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot-test', 'payload': {'status': 'ok'}}]</msg>
+<var>${batch}</var>
+<arg>${event}</arg>
+<doc>Returns a list containing given items.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.821357" elapsed="0.000588"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:34.827797" level="INFO">POST Request : url=http://127.0.0.1:8081/publish 
+ path_url=/publish 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '151', 'Content-Type': 'application/json'} 
+ body=b'[{"topic": "robot.test.topic", "event_id": "robot-uuid-999", "timestamp": "2026-04-21T10:00:00Z", "source": "robot-test", "payload": {"status": "ok"}}]' 
+ </msg>
+<msg time="2026-04-24T00:32:34.827967" level="INFO">POST Response : url=http://127.0.0.1:8081/publish 
+ status=200, reason=OK 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:33 GMT', 'server': 'uvicorn', 'content-length': '29', 'content-type': 'application/json'} 
+ body={"status":"queued","count":1} 
+ </msg>
+<msg time="2026-04-24T00:32:34.828372" level="INFO">${response} = &lt;Response [200]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/publish</arg>
+<arg>json=${batch}</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.822220" elapsed="0.006209"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>200</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.828923" elapsed="0.000412"/>
+</kw>
+<kw name="Sleep" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.830454" level="INFO">Slept 1 second.</msg>
+<arg>1s</arg>
+<doc>Pauses the test executed for the given time.</doc>
+<status status="PASS" start="2026-04-24T00:32:34.829645" elapsed="1.000959"/>
+</kw>
+<kw name="GET On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:35.837665" level="INFO">GET Request : url=http://127.0.0.1:8081/stats 
+ path_url=/stats 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'} 
+ body=None 
+ </msg>
+<msg time="2026-04-24T00:32:35.837761" level="INFO">GET Response : url=http://127.0.0.1:8081/stats 
+ status=200, reason=OK 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:34 GMT', 'server': 'uvicorn', 'content-length': '91', 'content-type': 'application/json'} 
+ body={"received":2,"unique_processed":0,"duplicate_dropped":2,"topics":4,"uptime_seconds":99.88} 
+ </msg>
+<msg time="2026-04-24T00:32:35.837881" level="INFO">${response_stats} = &lt;Response [200]&gt;</msg>
+<var>${response_stats}</var>
+<arg>aggregator</arg>
+<arg>/stats</arg>
+<doc>Sends a GET request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.830910" elapsed="0.006993"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>200</arg>
+<arg>${response_stats}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.838144" elapsed="0.000218"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.839636" level="INFO">${stats} = {'received': 2, 'unique_processed': 0, 'duplicate_dropped': 2, 'topics': 4, 'uptime_seconds': 99.88}</msg>
+<var>${stats}</var>
+<arg>${response_stats.json()}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.838789" elapsed="0.000883"/>
+</kw>
+<kw name="Should Be True" owner="BuiltIn">
+<arg>${stats['duplicate_dropped']} &gt;= 1</arg>
+<doc>Fails if the given condition is not true.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.840089" elapsed="0.001185"/>
+</kw>
+<doc>Kirim event yang sama persis, pastikan sistem mengenali dan menolak duplikatnya</doc>
+<status status="PASS" start="2026-04-24T00:32:34.815222" elapsed="1.026378"/>
+</test>
+<test id="s1-t3" name="Test 03: Cek Data Tersimpan (Durable Store)" line="40">
+<kw name="GET On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:35.846990" level="INFO">GET Request : url=http://127.0.0.1:8081/events?topic=robot.test.topic 
+ path_url=/events?topic=robot.test.topic 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'} 
+ body=None 
+ </msg>
+<msg time="2026-04-24T00:32:35.847196" level="INFO">GET Response : url=http://127.0.0.1:8081/events?topic=robot.test.topic 
+ status=200, reason=OK 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:34 GMT', 'server': 'uvicorn', 'content-length': '332', 'content-type': 'application/json'} 
+ body=[{"event_id":"batch-001","timestamp":"2026-04-21T10:00:00Z","source":"robot","payload":{"info":"batch-test"}},{"event_id":"batch-002","timestamp":"2026-04-21T10:00:00Z","source":"robot","payload":{"info":"batch-test"}},{"event_id":"robot-uuid-999","timestamp":"2026-04-21T10:00:00Z","source":"robot-test","payload":{"status":"ok"}}] 
+ </msg>
+<msg time="2026-04-24T00:32:35.847345" level="INFO">${response} = &lt;Response [200]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/events</arg>
+<arg>params=topic=${TOPIC}</arg>
+<doc>Sends a GET request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.842678" elapsed="0.004692"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>200</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.847640" elapsed="0.000213"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.848801" level="INFO">${events} = [{'event_id': 'batch-001', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'batch-test'}}, {'event_id': 'batch-002', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot',...</msg>
+<var>${events}</var>
+<arg>${response.json()}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.848084" elapsed="0.000746"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.849460" level="INFO">Length is 3.</msg>
+<arg>${events}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.849037" elapsed="0.000466"/>
+</kw>
+<doc>Memastikan data event benar-benar masuk dan bisa ditarik dari database SQLite</doc>
+<status status="PASS" start="2026-04-24T00:32:35.842124" elapsed="0.007570"/>
+</test>
+<test id="s1-t4" name="Test 04: Publish Multiple Events (Batching)" line="47">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.850921" level="INFO">${nested} = {'info': 'batch-test'}</msg>
+<var>${nested}</var>
+<arg>info=batch-test</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.850572" elapsed="0.000378"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.851668" level="INFO">${event1} = {'topic': 'robot.test.topic', 'event_id': 'batch-001', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'batch-test'}}</msg>
+<var>${event1}</var>
+<arg>topic=${TOPIC}</arg>
+<arg>event_id=batch-001</arg>
+<arg>timestamp=${TIMESTAMP}</arg>
+<arg>source=robot</arg>
+<arg>payload=${nested}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.851188" elapsed="0.000506"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.852337" level="INFO">${event2} = {'topic': 'robot.test.topic', 'event_id': 'batch-002', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'batch-test'}}</msg>
+<var>${event2}</var>
+<arg>topic=${TOPIC}</arg>
+<arg>event_id=batch-002</arg>
+<arg>timestamp=${TIMESTAMP}</arg>
+<arg>source=robot</arg>
+<arg>payload=${nested}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.851911" elapsed="0.000453"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.852917" level="INFO">${batch} = [{'topic': 'robot.test.topic', 'event_id': 'batch-001', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'batch-test'}}, {'topic': 'robot.test.topic', 'event_id': 'batch-002...</msg>
+<var>${batch}</var>
+<arg>${event1}</arg>
+<arg>${event2}</arg>
+<doc>Returns a list containing given items.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.852594" elapsed="0.000348"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:35.858031" level="INFO">POST Request : url=http://127.0.0.1:8081/publish 
+ path_url=/publish 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '294', 'Content-Type': 'application/json'} 
+ body=b'[{"topic": "robot.test.topic", "event_id": "batch-001", "timestamp": "2026-04-21T10:00:00Z", "source": "robot", "payload": {"info": "batch-test"}}, {"topic": "robot.test.topic", "event_id": "batch-002", "timestamp": "2026-04-21T10:00:00Z", "source": "robot", "payload": {"info": "batch-test"}}]' 
+ </msg>
+<msg time="2026-04-24T00:32:35.858139" level="INFO">POST Response : url=http://127.0.0.1:8081/publish 
+ status=200, reason=OK 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:34 GMT', 'server': 'uvicorn', 'content-length': '29', 'content-type': 'application/json'} 
+ body={"status":"queued","count":2} 
+ </msg>
+<msg time="2026-04-24T00:32:35.858308" level="INFO">${response} = &lt;Response [200]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/publish</arg>
+<arg>json=${batch}</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.853128" elapsed="0.005211"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>200</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.858652" elapsed="0.000425"/>
+</kw>
+<doc>Memastikan sistem bisa memproses lebih dari 1 event dalam satu kali request</doc>
+<status status="PASS" start="2026-04-24T00:32:35.850056" elapsed="0.009300"/>
+</test>
+<test id="s1-t5" name="Test 05: Validasi Gagal (Missing Topic)" line="57">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.860639" level="INFO">${nested} = {'info': 'missing-topic'}</msg>
+<var>${nested}</var>
+<arg>info=missing-topic</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.860258" elapsed="0.000410"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.861336" level="INFO">${event} = {'event_id': 'err-001', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'missing-topic'}}</msg>
+<var>${event}</var>
+<arg>event_id=err-001</arg>
+<arg>timestamp=${TIMESTAMP}</arg>
+<arg>source=robot</arg>
+<arg>payload=${nested}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.860883" elapsed="0.000481"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.862214" level="INFO">${batch} = [{'event_id': 'err-001', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'missing-topic'}}]</msg>
+<var>${batch}</var>
+<arg>${event}</arg>
+<doc>Returns a list containing given items.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.861662" elapsed="0.000596"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:35.866576" level="INFO">POST Request : url=http://127.0.0.1:8081/publish 
+ path_url=/publish 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '119', 'Content-Type': 'application/json'} 
+ body=b'[{"event_id": "err-001", "timestamp": "2026-04-21T10:00:00Z", "source": "robot", "payload": {"info": "missing-topic"}}]' 
+ </msg>
+<msg time="2026-04-24T00:32:35.866709" level="INFO">POST Response : url=http://127.0.0.1:8081/publish 
+ status=422, reason=Unprocessable Entity 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:34 GMT', 'server': 'uvicorn', 'content-length': '587', 'content-type': 'application/json'} 
+ body={"detail":[{"type":"model_attributes_type","loc":["body","EventModel"],"msg":"Input should be a valid dictionary or object to extract fields from","input":[{"event_id":"err-001","timestamp":"2026-04-21T10:00:00Z","source":"robot","payload":{"info":"missing-topic"}}],"url":"https://errors.pydantic.dev/2.5/v/model_attributes_type"},{"type":"missing","loc":["body","list[EventModel]",0,"topic"],"msg":"Field required","input":{"event_id":"err-001","timestamp":"2026-04-21T10:00:00Z","source":"robot","payload":{"info":"missing-topic"}},"url":"https://errors.pydantic.dev/2.5/v/missing"}]} 
+ </msg>
+<msg time="2026-04-24T00:32:35.866894" level="INFO">${response} = &lt;Response [422]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/publish</arg>
+<arg>json=${batch}</arg>
+<arg>expected_status=422</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.862641" elapsed="0.004283"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>422</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.867266" elapsed="0.000260"/>
+</kw>
+<doc>Memastikan API menolak request (422) jika field wajib 'topic' tidak dikirim</doc>
+<status status="PASS" start="2026-04-24T00:32:35.859714" elapsed="0.008005"/>
+</test>
+<test id="s1-t6" name="Test 06: Validasi Gagal (Missing Event ID)" line="68">
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.869056" level="INFO">${nested} = {'info': 'missing-id'}</msg>
+<var>${nested}</var>
+<arg>info=missing-id</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.868618" elapsed="0.000467"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.869714" level="INFO">${event} = {'topic': 'robot.test.topic', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'missing-id'}}</msg>
+<var>${event}</var>
+<arg>topic=${TOPIC}</arg>
+<arg>timestamp=${TIMESTAMP}</arg>
+<arg>source=robot</arg>
+<arg>payload=${nested}</arg>
+<doc>Creates and returns a dictionary based on the given ``items``.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.869291" elapsed="0.000450"/>
+</kw>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.870461" level="INFO">${batch} = [{'topic': 'robot.test.topic', 'timestamp': '2026-04-21T10:00:00Z', 'source': 'robot', 'payload': {'info': 'missing-id'}}]</msg>
+<var>${batch}</var>
+<arg>${event}</arg>
+<doc>Returns a list containing given items.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.870075" elapsed="0.000414"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:35.875252" level="INFO">POST Request : url=http://127.0.0.1:8081/publish 
+ path_url=/publish 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '122', 'Content-Type': 'application/json'} 
+ body=b'[{"topic": "robot.test.topic", "timestamp": "2026-04-21T10:00:00Z", "source": "robot", "payload": {"info": "missing-id"}}]' 
+ </msg>
+<msg time="2026-04-24T00:32:35.875392" level="INFO">POST Response : url=http://127.0.0.1:8081/publish 
+ status=422, reason=Unprocessable Entity 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:34 GMT', 'server': 'uvicorn', 'content-length': '596', 'content-type': 'application/json'} 
+ body={"detail":[{"type":"model_attributes_type","loc":["body","EventModel"],"msg":"Input should be a valid dictionary or object to extract fields from","input":[{"topic":"robot.test.topic","timestamp":"2026-04-21T10:00:00Z","source":"robot","payload":{"info":"missing-id"}}],"url":"https://errors.pydantic.dev/2.5/v/model_attributes_type"},{"type":"missing","loc":["body","list[EventModel]",0,"event_id"],"msg":"Field required","input":{"topic":"robot.test.topic","timestamp":"2026-04-21T10:00:00Z","source":"robot","payload":{"info":"missing-id"}},"url":"https://errors.pydantic.dev/2.5/v/missing"}]} 
+ </msg>
+<msg time="2026-04-24T00:32:35.875594" level="INFO">${response} = &lt;Response [422]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/publish</arg>
+<arg>json=${batch}</arg>
+<arg>expected_status=422</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.870771" elapsed="0.004869"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>422</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.876118" elapsed="0.000551"/>
+</kw>
+<doc>Memastikan API menolak request (422) jika 'event_id' tidak dikirim (Penting untuk Idempotency)</doc>
+<status status="PASS" start="2026-04-24T00:32:35.868076" elapsed="0.009085"/>
+</test>
+<test id="s1-t7" name="Test 07: Retrieve Data Topic Kosong" line="78">
+<kw name="GET On Session" owner="RequestsLibrary">
+<msg time="2026-04-24T00:32:35.884697" level="INFO">GET Request : url=http://127.0.0.1:8081/events?topic=topic.hantu.tidak.ada 
+ path_url=/events?topic=topic.hantu.tidak.ada 
+ headers={'User-Agent': 'python-requests/2.33.1', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'} 
+ body=None 
+ </msg>
+<msg time="2026-04-24T00:32:35.884803" level="INFO">GET Response : url=http://127.0.0.1:8081/events?topic=topic.hantu.tidak.ada 
+ status=200, reason=OK 
+ headers={'date': 'Thu, 23 Apr 2026 16:32:34 GMT', 'server': 'uvicorn', 'content-length': '2', 'content-type': 'application/json'} 
+ body=[] 
+ </msg>
+<msg time="2026-04-24T00:32:35.884972" level="INFO">${response} = &lt;Response [200]&gt;</msg>
+<var>${response}</var>
+<arg>aggregator</arg>
+<arg>/events</arg>
+<arg>params=topic=topic.hantu.tidak.ada</arg>
+<doc>Sends a GET request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.879191" elapsed="0.005812"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>200</arg>
+<arg>${response}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.885394" elapsed="0.000299"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.887125" level="INFO">${events} = []</msg>
+<var>${events}</var>
+<arg>${response.json()}</arg>
+<doc>Returns the given values which can then be assigned to a variables.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.886111" elapsed="0.001052"/>
+</kw>
+<kw name="Should Be Empty" owner="BuiltIn">
+<msg time="2026-04-24T00:32:35.887890" level="INFO">Length is 0.</msg>
+<arg>${events}</arg>
+<doc>Verifies that the given item is empty.</doc>
+<status status="PASS" start="2026-04-24T00:32:35.887434" elapsed="0.000516"/>
+</kw>
+<doc>Memastikan pencarian pada topic yang tidak pernah ada mengembalikan list kosong, bukan error 500</doc>
+<status status="PASS" start="2026-04-24T00:32:35.877904" elapsed="0.010578"/>
+</test>
+<doc>Test suite UTS Pub-Sub Log Aggregator (Idempotency, Dedup, Validation)</doc>
+<status status="PASS" start="2026-04-24T00:32:34.460937" elapsed="1.428250"/>
+</suite>
+<statistics>
+<total>
+<stat pass="7" fail="0" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Test Aggregator" id="s1" pass="7" fail="0" skip="0">Test Aggregator</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
